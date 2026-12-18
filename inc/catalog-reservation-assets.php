@@ -18,8 +18,7 @@ add_action('wp_enqueue_scripts', function () {
 		: '';
 
 	// secure_id обслуживается формой из header; sales — только для анонимного доступа.
-	$has_steps_modal = ($secure_id !== '')
-		|| (!is_user_logged_in() && $sales === 'access2027');
+	$has_steps_modal = ($secure_id !== '') || (!is_user_logged_in() && ($sales === 'access2027' || $sales === 'friend'));
 
 	if (!$has_steps_modal) {
 		return;

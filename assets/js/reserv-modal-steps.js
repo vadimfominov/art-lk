@@ -27,6 +27,9 @@ window.addEventListener('load', function () {
 			const reserv_modal = document.querySelector('.reserv-modal');
 			const modal_content = reserv_modal.querySelector('.modal-content');
 
+			console.log(modalBtn);
+			
+
 			const card_type = window.TYPE;
 			modal_content.classList.add(card_type);
 			const blog_id = window.BLOG_ID;

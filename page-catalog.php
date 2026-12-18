@@ -6,7 +6,7 @@ $sales = isset($_GET['sales']) ? sanitize_text_field($_GET['sales']) : '';
 
 $has_secure_id = isset($_GET['secure_id']) && sanitize_text_field(wp_unslash($_GET['secure_id'])) !== '';
 
-if (!$has_secure_id && (is_user_logged_in() || $sales === 'access2027')):
+if (!$has_secure_id && (is_user_logged_in() || $sales === 'access2027' || $sales === 'friend')):
 
 ?>
 
@@ -231,10 +231,6 @@ if (!$has_secure_id && (is_user_logged_in() || $sales === 'access2027')):
 			<form class="modal-content">
 
 				<button type="button" class="close-modal">
-					<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-						<path d="M10.5 3.5L3.5 10.5" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
-						<path d="M3.5 3.5L10.5 10.5" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
-					</svg>
 				</button>
 
 				<div class="title-modal">Выберите ребёнка</div>
@@ -279,12 +275,7 @@ if (!$has_secure_id && (is_user_logged_in() || $sales === 'access2027')):
 							placeholder="Ваш username в Telegram (@username)">
 					</div>
 				</div>
-
-
-				<?php
-				$child_id = !empty($_GET['child_id']) ? $_GET['child_id'] : '';
-				?>
-				<button type="button" id="create-reserv" class="green-btn" data-child-id="<?php echo $child_id; ?>">Отправить заявку</button>
+				<button type="button" id="create-reserv" class="green-btn" data-child-id="<?php echo esc_attr(absint($_GET['child_id'] ?? 0)); ?>">Отправить заявку</button>
 
 			</form>
 		</div>

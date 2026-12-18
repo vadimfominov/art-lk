@@ -71,7 +71,7 @@
 	if ($decrypted_id === 0) {
 
 		?>
-		<?php if (!is_user_logged_in() && $sales !== 'access2027') {
+		<?php if (!is_user_logged_in() && $sales !== 'access2027' && $sales !== 'friend') {
 			get_template_part('templates/auth');
 		} else {
 

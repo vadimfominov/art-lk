@@ -84,9 +84,9 @@
 	transform: rotate(-180deg);
 }
 
-.go-back-btn {
+/* .go-back-btn {
 	display: none !important;
-}
+} */
 
 #filtered-posts-container {
 	width: 100%;

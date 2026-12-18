@@ -110,12 +110,12 @@ function fetch_custom_posts_data($post_type, $filter, $user_club, $sales)
 
 		$attrs = current($card_block)['attrs'];
 		$moscowNow = new DateTimeImmutable('now', new DateTimeZone('Europe/Moscow'));
-		$oldStartDate = new DateTimeImmutable('2027-01-22 08:00:00', new DateTimeZone('Europe/Moscow'));
+		$oldStartDate = new DateTimeImmutable('2027-01-22 20:00:00', new DateTimeZone('Europe/Moscow'));
 
 		$inActive = !empty($attrs['inActive'])
 			? $attrs['inActive']
 			: (
-				$sales === 'access2027'
+				($sales === 'access2027' || $sales === 'friend')
 				|| (
 					$user_club === 'club-members'
 					&& $sales === 'sales'

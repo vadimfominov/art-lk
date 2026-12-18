@@ -184,8 +184,6 @@ window.addEventListener('load', function () {
 			});
 			const data = await responses.json();
 
-			console.log(data);
-
 			allPosts = Object.values(data).flat();
 
 			if (code !== 0) {
@@ -858,7 +856,6 @@ window.addEventListener('load', function () {
 			const dateRange = _this.getAttribute('data-daterange');
 
 			if (CREATE_RESERV) {
-				console.log(CREATE_RESERV);
 
 				CREATE_RESERV.setAttribute('data-titleform', titleForm);
 				CREATE_RESERV.setAttribute('data-titleproduct', titleProduct);
@@ -867,10 +864,15 @@ window.addEventListener('load', function () {
 				CREATE_RESERV.setAttribute('data-daterange', dateRange);
 			}
 
-
 			if (post) {
 				// Сохраняем текущую позицию прокрутки
 				saveScrollPosition();
+
+				window.TYPE = post.type;
+				window.BLOG_ID = post.blog_id;
+				window.TITLE_FORM = post.content.postTypeName + ': ' + post.title;
+				window.TITLE_PRODUCT = post.title;
+				window.DATE_START = formatDateForBitrix(dateRange);
 
 				const CLASS_BY_TYPE = {
 					'parent-wednesdays': 'wp-block-fv-filter-section-skills',
@@ -884,10 +886,10 @@ window.addEventListener('load', function () {
 				const need_class = CLASS_BY_TYPE[post.type] ?? '';
 				let rendered_card = post.content.rendered_card;
 				// Заменяем текст "Оставить заявку" на "Забронировать место" ТОЛЬКО внутри тега button
-				// rendered_card = rendered_card.replace(
-				// 	/(<button[^>]*class="[^"]*leave-application[^"]*"[^>]*>)(.*?)(<\/button>)/gi,
-				// 	'$1Забронировать место$3'
-				// );
+				rendered_card = rendered_card.replace(
+					/(<button[^>]*class="[^"]*leave-application[^"]*"[^>]*>)(.*?)(<\/button>)/gi,
+					'$1Забронировать место$3'
+				);
 				const rendered_price = post.content.rendered_price ? post.content.rendered_price : '';
 				const rendered_more = `
 						<div class="wp-block-fv-item-more">
@@ -1227,49 +1229,69 @@ window.addEventListener('load', function () {
 		const inviteBtn = e.target.closest('.invite-friend-btn');
 		if (!inviteBtn) return;
 
-		const targetId = inviteBtn.getAttribute('data-id');
+		const url = window.location.href;
 
-		// Если это не ID, а ссылка, нужно извлечь ID. 
-		// Пока предположим, что вы передали просто ID в data-link или добавили data-id.
-		if (!targetId) {
-			console.warn('У кнопки нет ID для генерации ссылки');
-			showToastAboveElement(inviteBtn, 'Ошибка: нет ID');
-			return;
-		}
+		const query = new URLSearchParams({
+			sales: 'friend'
+		});
 
-		// Блокируем кнопку на время запроса (чтобы не спамили)
-		const originalText = inviteBtn.innerHTML;
-		inviteBtn.disabled = true;
-		inviteBtn.innerHTML = 'Генерация...';
+		const link = url + '?' + query;
 
-		try {
-			// Отправляем запрос на бэкенд для создания шифрованной ссылки
-			const response = await fetch(REST_API + 'generate-link', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify({ id: targetId }) // Передаем ID карточки
-			});
+		copyToClipboard(link);
+		showToastAboveElement(inviteBtn, 'Ссылка скопирована');
 
-			const result = await response.json();
-
-			if (result.success && result.link) {
-				// Если бэкенд вернул ссылку, копируем её
-				await copyToClipboard(result.link);
-				showToastAboveElement(inviteBtn, 'Ссылка скопирована');
-			} else {
-				showToastAboveElement(inviteBtn, result.message || 'Ошибка генерации ссылки');
-			}
-		} catch (err) {
-			console.error('Ошибка при запросе ссылки: ', err);
-			showToastAboveElement(inviteBtn, 'Ошибка сети');
-		} finally {
-			// Возвращаем кнопку в исходное состояние
-			inviteBtn.disabled = false;
-			inviteBtn.innerHTML = originalText;
-		}
 	});
+	
+	// document.addEventListener('click', async function (e) {
+	// 	// Ищем кнопку
+	// 	const inviteBtn = e.target.closest('.invite-friend-btn');
+	// 	if (!inviteBtn) return;
+
+	// 	const targetId = inviteBtn.getAttribute('data-id');
+
+	// 	// Если это не ID, а ссылка, нужно извлечь ID. 
+	// 	// Пока предположим, что вы передали просто ID в data-link или добавили data-id.
+	// 	if (!targetId) {
+	// 		console.warn('У кнопки нет ID для генерации ссылки');
+	// 		showToastAboveElement(inviteBtn, 'Ошибка: нет ID');
+	// 		return;
+	// 	}
+
+	// 	// Блокируем кнопку на время запроса (чтобы не спамили)
+	// 	const originalText = inviteBtn.innerHTML;
+	// 	inviteBtn.disabled = true;
+	// 	inviteBtn.innerHTML = 'Генерация...';
+
+	// 	try {
+	// 		// Отправляем запрос на бэкенд для создания шифрованной ссылки
+	// 		const response = await fetch(REST_API + 'generate-link', {
+	// 			method: 'POST',
+	// 			headers: {
+	// 				'Content-Type': 'application/json'
+	// 			},
+	// 			body: JSON.stringify({ id: targetId }) // Передаем ID карточки
+	// 		});
+
+	// 		const result = await response.json();
+
+	// 		if (result.success && result.link) {
+	// 			// Если бэкенд вернул ссылку, копируем её
+	// 			await copyToClipboard(result.link);
+	// 			showToastAboveElement(inviteBtn, 'Ссылка скопирована');
+	// 		} else {
+	// 			showToastAboveElement(inviteBtn, result.message || 'Ошибка генерации ссылки');
+	// 		}
+	// 	} catch (err) {
+	// 		console.error('Ошибка при запросе ссылки: ', err);
+	// 		showToastAboveElement(inviteBtn, 'Ошибка сети');
+	// 	} finally {
+	// 		// Возвращаем кнопку в исходное состояние
+	// 		inviteBtn.disabled = false;
+	// 		inviteBtn.innerHTML = originalText;
+	// 	}
+	// });
+
+
 
 	// БРОНЬ СМЕНЫ START
 	document.addEventListener('click', function (e) {

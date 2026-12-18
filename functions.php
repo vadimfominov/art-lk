@@ -31,8 +31,7 @@ if (function_exists('acf_add_options_page')) {
 }
 
 
-// $theme_version = wp_get_theme()->get('Version');
-$theme_version = time();
+$theme_version = wp_get_theme()->get('Version');
 
 add_filter('show_admin_bar', '__return_false'); // отключить верхнюю панель администратора
 
