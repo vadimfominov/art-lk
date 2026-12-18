@@ -1,0 +1,253 @@
+.group-btn {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 10px;
+	width: 100%;
+}
+
+.group-btn .title {
+	font-size: 14px;
+	line-height: 140%;
+	color: var(--mediumGray);
+	font-family: "Montserrat", sans-serif;
+	font-weight: 500;
+}
+
+.group-btn .city-checkbox .checkbox {
+	margin-bottom: 0;
+}
+
+.telegram-field {
+	display: none;
+}
+
+.telegram-field.active {
+	display: block;
+}
+
+.telegram-field input[type="text"] {
+	width: 100%;
+}
+
+.group-btn .city-checkbox .title {
+	height: auto;
+}
+
+.modal-response {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.2);
+	backdrop-filter: blur(6px);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.modal-response .wrapper-respons {
+	width: 90%;
+	border-radius: 20px;
+	background-color: var(--green);
+	box-sizing: border-box;
+	padding: 115px 50px;
+	position: relative;
+}
+
+.modal-response .wrapper-respons .text-response {
+	font-family: "Montserrat";
+	font-weight: 600;
+	font-size: 22px;
+	line-height: 26.4px;
+	text-align: center;
+	color: var(--white);
+}
+
+.error-message {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+
+.modal-content .next:disabled {
+	opacity: 0.5;
+	cursor: no-drop;
+	pointer-events: none;
+}
+
+.modal-content .back svg {
+	transform: rotate(-180deg);
+}
+
+.go-back-btn {
+	display: none !important;
+}
+
+#filtered-posts-container {
+	width: 100%;
+	height: 100vh;
+	position: relative;
+}
+
+.container-step .step.backend {
+	opacity: 0;
+	height: 0px;
+	overflow: hidden;
+	transition: opacity 0.3s;
+}
+
+.container-step .step.fronted {
+	opacity: 1;
+	height: auto;
+	overflow: initial;
+	transition: opacity 0.3s;
+}
+
+.container-step.active .step.backend {
+	opacity: 1;
+	height: auto;
+	overflow: initial;
+	transition: opacity 0.3s;
+}
+
+.container-step.active .step.fronted {
+	opacity: 0;
+	height: 0px;
+	overflow: hidden;
+	transition: opacity 0.3s;
+}
+
+.modal-content .step {
+	display: flex;
+	flex-wrap: wrap;
+	box-sizing: border-box;
+	width: 100%;
+	gap: 10px;
+	flex-direction: column;
+	align-items: center;
+}
+
+.modal-content .step input[type="text"],
+.modal-content .step input[type="tel"],
+.modal-content .step input[type="password"],
+.modal-content .step input[type="email"] {
+	width: 100%;
+}
+
+.modal-content .subtitle-step {
+	color: #535353;
+	font-family: "Montserrat", sans-serif;
+	font-weight: 500;
+	font-size: 14px;
+	line-height: 140%;
+	display: block;
+	margin-bottom: 7px;
+	width: 100%;
+	text-align: center;
+}
+
+.modal-content .title-step {
+	color: #30a933;
+	font-family: "Montserrat", sans-serif;
+	font-weight: 600;
+	font-size: 16px;
+	line-height: 19px;
+	display: block;
+	margin-bottom: 10px;
+	width: 100%;
+	text-align: center;
+}
+
+.btn-block {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+}
+
+.modal-content .back {
+	width: 40px;
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: rgba(255, 255, 255, 0.5);
+	cursor: pointer;
+	border-radius: 30px;
+	transition: 0.3s;
+}
+
+.modal-content .next {
+	background-color: #30a933;
+	width: 218px;
+	height: 55px;
+	font-size: 16px;
+	line-height: 17.6px;
+	color: #fff;
+	font-family: "Montserrat", sans-serif;
+	font-weight: 500;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	position: relative;
+	box-sizing: border-box;
+	border-width: medium;
+	border-style: none;
+	border-color: currentcolor;
+	border-image: none;
+	outline: none;
+	border-radius: 30px;
+	padding: 0px 0px 0px 17px;
+	margin: 0px;
+	transition: 0.3s;
+}
+
+.modal-content .back.disabled svg {
+	opacity: 0.5;
+	transform: rotate(-180deg);
+}
+
+.modal-content .next span {
+	position: absolute;
+	top: 50%;
+	right: 11px;
+	transform: translateY(-50%);
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--white);
+	border-radius: 50%;
+	transition: 0.3s;
+}
+
+.modal-content .checkbox .title {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 14px;
+	color: var(--darkGray);
+}
+
+.modal-content .checkbox .title a {
+	font-family: "Montserrat", sans-serif;
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 14px;
+	color: var(--darkGray);
+	text-decoration-skip-ink: none;
+	text-decoration: underline;
+}
+
+.modal-content input[type="text"].error,
+.modal-content input[type="email"].error,
+.modal-content input[type="tel"].error {
+	border: 1px solid var(--red);
+	transition: 0.3s;
+}

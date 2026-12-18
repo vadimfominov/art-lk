@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="ru-RU">
+
+<head>
+	<meta charset="<?php bloginfo('charset'); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet">
+
+	<title><?= wp_get_document_title(); ?></title>
+	<?php wp_head(); ?>
+
+	<?php
+	// 1. Получаем параметры из GET-запроса
+	$child_id     = isset($_GET['child']) ? sanitize_text_field($_GET['child']) : '';
+	$program_id   = isset($_GET['deal']) ? sanitize_text_field($_GET['deal']) : '';
+	$dashboard_id = isset($_GET['dashboard']) ? sanitize_text_field($_GET['dashboard']) : '';
+
+	// 2. Проверяем, что все три параметра присутствуют
+	$has_all_params = (!empty($child_id) && !empty($program_id) && !empty($dashboard_id));
+
+	// 3. Определяем классы для страниц
+	$second_page_class = $has_all_params ? 'active' : '';
+	?>
+
+</head>
+
+<body <?php body_class($second_page_class); ?>>
+	<div class="mask"></div>
+
+	<?php
+
+	$decrypted_id = 0;
+	$sales = isset($_GET['sales']) ? sanitize_text_field($_GET['sales']) : '';
+
+	if (is_page('catalog')) {
+		$secure_id = isset($_GET['secure_id']) ? sanitize_text_field($_GET['secure_id']) : '';
+		// 2. Если параметр есть — расшифровываем
+		if (!empty($secure_id) && function_exists('decrypt_secure_link')) {
+			$decrypted_id = decrypt_secure_link($secure_id);
+
+			// Если расшифровка не удалась (подделали ссылку)
+			if ($decrypted_id === false) {
+				echo '<div class="error-message">Ссылка недействительна или устарела.</div>';
+				get_footer();
+				exit;
+			}
+		}
+
+		if ($decrypted_id > 0) {
+
+	?>
+			<div id="filtered-posts-container">
+				<div class="result-content-filter"></div>
+			</div>
+
+			<div class="modal reserv-modal">
+				<form class="modal-content">
+					<span class="close-modal"></span>
+
+					<div class="title-modal">
+						<span>
+							<mark style="background-color:rgba(0, 0, 0, 0);color:#30a933" class="has-inline-color">
+								Оставьте заявку
+							</mark>
+							в&nbsp;2 шага и&nbsp;дождитесь звонка администратора
+						</span>
+					</div>
+
+					<div class="container-step">
+						<!-- ================= ШАГ 1 ================= -->
+						<div class="step step-1 fronted">
+							<span class="subtitle-step">Шаг 1</span>
+							<span class="title-step">Информация о&nbsp;ребенке</span>
+
+							<input required="" type="text" name="childName1" aria-label="Фамилия ребенка" placeholder="Фамилия ребенка">
+							<input required="" type="text" name="childName2" aria-label="Имя ребенка" placeholder="Имя ребенка">
+							<input required="" type="text" name="childName3" aria-label="Отчество ребенка" placeholder="Отчество ребенка">
+							<input required="" type="text" name="birthdate" aria-label="Дата рождения" placeholder="дд.мм.гггг">
+
+							<div class="city-checkbox">
+								<label class="checkbox">
+									<input type="radio" name="city" value="Москва" aria-label="Москва">
+									<span class="title">Москва</span>
+								</label>
+								<label class="checkbox">
+									<input type="radio" name="city" value="Санкт-Петербург" aria-label="Санкт-Петербург">
+									<span class="title">Санкт-Петербург</span>
+								</label>
+							</div>
+
+							<div class="btn-block">
+								<div class="back disabled">
+									<svg width="14" height="6" viewBox="0 0 14 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+										<path d="M10.58 5.5C10.78 5.07333 10.9733 4.7 11.16 4.38C11.36 4.06 11.5533 3.79333 11.74 3.58H0.0800003V2.74H11.74C11.5533 2.51333 11.36 2.24 11.16 1.92C10.9733 1.6 10.78 1.23333 10.58 0.82H11.28C12.12 1.79333 13 2.51333 13.92 2.98V3.34C13 3.79333 12.12 4.51333 11.28 5.5H10.58Z" fill="#30A933"></path>
+									</svg>
+								</div>
+								<button type="button" class="next next-step" disabled="">
+									Следующий шаг
+									<span>
+										<svg width="14" height="6" viewBox="0 0 14 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+											<path d="M10.58 5.5C10.78 5.07333 10.9733 4.7 11.16 4.38C11.36 4.06 11.5533 3.79333 11.74 3.58H0.0800003V2.74H11.74C11.5533 2.51333 11.36 2.24 11.16 1.92C10.9733 1.6 10.78 1.23333 10.58 0.82H11.28C12.12 1.79333 13 2.51333 13.92 2.98V3.34C13 3.79333 12.12 4.51333 11.28 5.5H10.58Z" fill="#30A933"></path>
+										</svg>
+									</span>
+								</button>
+							</div>
+						</div>
+
+						<!-- ================= ШАГ 2 ================= -->
+						<div class="step step-2 backend">
+							<span class="subtitle-step">Шаг 2</span>
+							<span class="title-step">Информация о&nbsp;родителе</span>
+
+							<input required="" type="text" name="parentName1" aria-label="Фамилия родителя" placeholder="Фамилия родителя">
+							<input required="" type="text" name="parentName2" aria-label="Имя родителя" placeholder="Имя родителя">
+							<input required="" type="text" name="parentName3" aria-label="Отчество родителя" placeholder="Отчество родителя">
+							<input required="" type="email" name="parentEmail" aria-label="Email" placeholder="Email">
+							<input required="" type="tel" name="parentPhone" aria-label="+7 (999) 999-99-99" placeholder="+7 (999) 999-99-99">
+
+							<div class="group-btn">
+								<span class="title">Как вам удобнее, чтобы мы с вами связались?</span>
+								<div class="city-checkbox">
+									<label class="checkbox">
+										<input type="radio" name="type_communication" value="Телефон" aria-label="Телефон" checked>
+										<span class="title">Телефон</span>
+									</label>
+									<label class="checkbox">
+										<input type="radio" name="type_communication" value="Telegram" aria-label="Telegram">
+										<span class="title">Telegram</span>
+									</label>
+									<label class="checkbox">
+										<input type="radio" name="type_communication" value="MAX" aria-label="MAX">
+										<span class="title">MAX</span>
+									</label>
+									<label class="checkbox">
+										<input type="radio" name="type_communication" value="Почта" aria-label="Почта">
+										<span class="title">Почта</span>
+									</label>
+								</div>
+								<div class="telegram-field">
+									<input
+										type="text"
+										name="telegramUsername"
+										aria-label="Username в Telegram"
+										placeholder="Ваш username в Telegram (@username)">
+								</div>
+							</div>
+
+							<label class="checkbox">
+								<input required="" type="checkbox" name="agree" aria-label="Согласие">
+								<span class="title">
+									Я даю
+									<a target="_blank" aria-label="согласие" id="rew1" href="">согласие</a>
+									на&nbsp;обработку персональных данных. Условия обработки персональных данных указаны в&nbsp;
+									<a target="_blank" aria-label="Политике конфиденциальности" id="rew2" href="">Политике конфиденциальности</a>
+								</span>
+							</label>
+
+							<div class="btn-block">
+								<div class="back back-step">
+									<svg width="14" height="6" viewBox="0 0 14 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+										<path d="M10.58 5.5C10.78 5.07333 10.9733 4.7 11.16 4.38C11.36 4.06 11.5533 3.79333 11.74 3.58H0.0800003V2.74H11.74C11.5533 2.51333 11.36 2.24 11.16 1.92C10.9733 1.6 10.78 1.23333 10.58 0.82H11.28C12.12 1.79333 13 2.51333 13.92 2.98V3.34C13 3.79333 12.12 4.51333 11.28 5.5H10.58Z" fill="#30A933"></path>
+									</svg>
+								</div>
+								<button type="submit" class="next send-btn" disabled="">
+									Оставить заявку
+									<span>
+										<svg width="14" height="6" viewBox="0 0 14 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+											<path d="M10.58 5.5C10.78 5.07333 10.9733 4.7 11.16 4.38C11.36 4.06 11.5533 3.79333 11.74 3.58H0.0800003V2.74H11.74C11.5533 2.51333 11.36 2.24 11.16 1.92C10.9733 1.6 10.78 1.23333 10.58 0.82H11.28C12.12 1.79333 13 2.51333 13.92 2.98V3.34C13 3.79333 12.12 4.51333 11.28 5.5H10.58Z" fill="#30A933"></path>
+										</svg>
+									</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- Скрытые поля формы -->
+					<input type="hidden" name="titleForm" value="">
+					<input type="hidden" name="titleProduct" value="">
+					<input type="hidden" name="referer" value="">
+					<input type="hidden" name="dataStart" value="">
+				</form>
+			</div>
+
+			<style>
+				.group-btn {
+					display: flex;
+					flex-direction: column;
+					gap: 10px;
+					margin-bottom: 10px;
+					width: 100%;
+				}
+
+				.group-btn .title {
+					font-size: 14px;
+					line-height: 140%;
+					color: var(--mediumGray);
+					font-family: "Montserrat", sans-serif;
+					font-weight: 500;
+				}
+
+				.group-btn .city-checkbox .checkbox {
+					margin-bottom: 0;
+				}
+
+				.telegram-field {
+					display: none;
+				}
+
+				.telegram-field.active {
+					display: block;
+				}
+
+				.telegram-field input[type=text] {
+					width: 100%;
+				}
+
+				.group-btn .city-checkbox .title {
+					height: auto;
+				}
+
+				.modal-response {
+					position: fixed;
+					top: 0;
+					left: 0;
+					width: 100%;
+					height: 100%;
+					background-color: rgba(0, 0, 0, 0.2);
+					backdrop-filter: blur(6px);
+					display: flex;
+					justify-content: center;
+					align-items: center;
+				}
+
+				.modal-response .wrapper-respons {
+					width: 90%;
+					border-radius: 20px;
+					background-color: var(--green);
+					box-sizing: border-box;
+					padding: 115px 50px;
+					position: relative;
+				}
+
+				.modal-response .wrapper-respons .text-response {
+					font-family: "Montserrat";
+					font-weight: 600;
+					font-size: 22px;
+					line-height: 26.4px;
+					text-align: center;
+					color: var(--white);
+				}
+
+				.error-message {
+					position: absolute;
+					top: 0;
+					left: 0;
+					width: 0;
+					height: 0;
+					overflow: hidden;
+				}
+
+				.modal-content .next:disabled {
+					opacity: 0.5;
+					cursor: no-drop;
+					pointer-events: none;
+				}
+
+				.modal-content .back svg {
+					transform: rotate(-180deg);
+				}
+
+				.go-back-btn {
+					display: none !important;
+				}
+
+				#filtered-posts-container {
+					width: 100%;
+					height: 100vh;
+					position: relative;
+				}
+
+				.container-step .step.backend {
+					opacity: 0;
+					height: 0px;
+					overflow: hidden;
+					transition: opacity 0.3s;
+				}
+
+				.container-step .step.fronted {
+					opacity: 1;
+					height: auto;
+					overflow: initial;
+					transition: opacity 0.3s;
+				}
+
+				.container-step.active .step.backend {
+					opacity: 1;
+					height: auto;
+					overflow: initial;
+					transition: opacity 0.3s;
+				}
+
+				.container-step.active .step.fronted {
+					opacity: 0;
+					height: 0px;
+					overflow: hidden;
+					transition: opacity 0.3s;
+				}
+
+				.modal-content .step {
+					display: flex;
+					flex-wrap: wrap;
+					box-sizing: border-box;
+					width: 100%;
+					gap: 10px;
+					flex-direction: column;
+					align-items: center;
+				}
+
+				.modal-content .step input[type="text"],
+				.modal-content .step input[type="tel"],
+				.modal-content .step input[type="password"],
+				.modal-content .step input[type="email"] {
+					width: 100%;
+				}
+
+				.modal-content .subtitle-step {
+					color: #535353;
+					font-family: "Montserrat", sans-serif;
+					font-weight: 500;
+					font-size: 14px;
+					line-height: 140%;
+					display: block;
+					margin-bottom: 7px;
+					width: 100%;
+					text-align: center;
+				}
+
+				.modal-content .title-step {
+					color: #30a933;
+					font-family: "Montserrat", sans-serif;
+					font-weight: 600;
+					font-size: 16px;
+					line-height: 19px;
+					display: block;
+					margin-bottom: 10px;
+					width: 100%;
+					text-align: center;
+				}
+
+				.btn-block {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					width: 100%;
+				}
+
+				.modal-content .back {
+					width: 40px;
+					height: 40px;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					background-color: rgba(255, 255, 255, 0.5);
+					cursor: pointer;
+					border-radius: 30px;
+					transition: 0.3s;
+				}
+
+				.modal-content .next {
+					background-color: #30a933;
+					width: 218px;
+					height: 55px;
+					font-size: 16px;
+					line-height: 17.6px;
+					color: #fff;
+					font-family: "Montserrat", sans-serif;
+					font-weight: 500;
+					cursor: pointer;
+					display: flex;
+					align-items: center;
+					position: relative;
+					box-sizing: border-box;
+					border-width: medium;
+					border-style: none;
+					border-color: currentcolor;
+					border-image: none;
+					outline: none;
+					border-radius: 30px;
+					padding: 0px 0px 0px 17px;
+					margin: 0px;
+					transition: 0.3s;
+				}
+
+				.modal-content .back.disabled svg {
+					opacity: 0.5;
+					transform: rotate(-180deg);
+				}
+
+				.modal-content .next span {
+					position: absolute;
+					top: 50%;
+					right: 11px;
+					transform: translateY(-50%);
+					width: 32px;
+					height: 32px;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					background-color: var(--white);
+					border-radius: 50%;
+					transition: 0.3s;
+				}
+
+				.modal-content .checkbox .title {
+					font-family: "Montserrat", sans-serif;
+					font-weight: 400;
+					font-size: 12px;
+					line-height: 14px;
+					color: var(--darkGray);
+				}
+
+				.modal-content .checkbox .title a {
+					font-family: "Montserrat", sans-serif;
+					font-weight: 400;
+					font-size: 12px;
+					line-height: 14px;
+					color: var(--darkGray);
+					text-decoration-skip-ink: none;
+					text-decoration: underline;
+				}
+
+				.modal-content input[type="text"].error,
+				.modal-content input[type="email"].error,
+				.modal-content input[type="tel"].error {
+					border: 1px solid var(--red);
+					transition: 0.3s;
+				}
+			</style>
+
+			<script>
+				document.addEventListener('change', function(e) {
+					if (!e.target.matches('input[name="type_communication"]')) return;
+
+					const form = e.target.closest('form');
+					const field = form.querySelector('.telegram-field');
+					if (!field) return;
+
+					const input = field.querySelector('input');
+					const isTelegram = e.target.value === 'Telegram';
+
+					field.classList.toggle('active', isTelegram);
+					input.required = isTelegram; // обязательное только когда видно
+					if (!isTelegram) input.value = ''; // очищаем, если выбрали другой способ
+				});
+				// Создаем глобальную переменную, которую прочитает основной скрипт
+				window.PRESELECTED_CARD_ID = <?php echo (int)$decrypted_id; ?>;
+				window.addEventListener('load', function() {
+
+					document.addEventListener('click', function(e) {
+						// Ищем ближайшую кнопку с классом .modal-form
+						const modalBtn = e.target.closest('.leave-application');
+
+
+
+						// Если кликнули по такой кнопке (или её дочернему элементу, например, иконке)
+						if (modalBtn) {
+
+							const reserv_modal = document.querySelector('.reserv-modal');
+							const modal_content = reserv_modal.querySelector('.modal-content');
+
+							const card_type = window.TYPE;
+							modal_content.classList.add(card_type);
+							const blog_id = window.BLOG_ID;
+
+							let slug_link = ''
+
+							if (blog_id === 3) {
+								slug_link = 'kids.';
+							} else if (blog_id === 2) {
+								slug_link = 'msk.'
+							} else {
+								slug_link = '';
+							}
+
+							const rew1 = document.getElementById('rew1');
+							const rew2 = document.getElementById('rew2');
+
+							rew1.setAttribute('href', `https://${slug_link}art-lichnost.ru/soglasie-na-bron-putyovki/`);
+							rew2.setAttribute('href', `https://${slug_link}art-lichnost.ru/privacy-policy/`);
+
+							reserv_modal.querySelector('input[name="titleForm"]').value = window.TITLE_FORM || '';
+							reserv_modal.querySelector('input[name="titleProduct"]').value = window.TITLE_PRODUCT || '';
+							reserv_modal.querySelector('input[name="referer"]').value = window.location.href || '';
+							reserv_modal.querySelector('input[name="dataStart"]').value = window.DATE_START || '';
+
+						}
+					});
+
+					function validateInputs(container) {
+						const inputs = container.querySelectorAll('input[required]');
+						return Array.from(inputs).every(input => validateInput(input));
+					}
+
+					function validateInputs(container) {
+						const inputs = container.querySelectorAll('input[required]');
+						return Array.from(inputs).every(input => validateInput(input));
+					}
+
+					function validateInput(input) {
+						const value = input.value.trim();
+
+						// Проверка для пустых полей
+						if (value === '' || input.classList.contains('error')) {
+							return false;
+						}
+
+						// Проверка чекбоксов
+						if (input.type === 'checkbox' && !input.checked) {
+							return false;
+						}
+
+						// Проверка поля birthdate
+						if (input.name === 'birthdate') {
+							return validateBirthdate(value);
+						}
+
+						// Проверка email
+						if (input.name === 'parentEmail') {
+							const emailRegex = /^\w+([\.-]?\w+)*@(((([a-z0-9]{2,})|([a-z0-9][-][a-z0-9]+))[\.][a-z0-9])|([a-z0-9]+[-]?))+[a-z0-9]+\.([a-z]{2}|(com|net|org|edu|int|mil|gov|arpa|biz|aero|name|coop|info|pro|ru|tech))$/i;
+							return emailRegex.test(value);
+						}
+
+						// Проверка телефона
+						if (input.name === 'parentPhone') {
+							return validatePhoneNumber(value);
+						}
+
+						return true; // Если тип инпута не требует специфической проверки
+					}
+
+					function validateBirthdate(value) {
+						if (value.length !== 10) {
+							return false;
+						}
+
+						const [day, month, year] = value.split('.').map(Number);
+						const date = new Date(year, month - 1, day);
+						return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+					}
+
+					function updateButtonState(container) {
+						const button = container.querySelector('button');
+						if (validateInputs(container)) {
+							button.disabled = false;
+						} else {
+							button.disabled = true;
+						}
+					}
+
+					document.querySelectorAll('.fronted').forEach(container => {
+						const inputs = container.querySelectorAll('input[required]');
+						const button = container.querySelector('button');
+
+						// Устанавливаем начальное состояние кнопки
+						button.disabled = true;
+
+						inputs.forEach(input => {
+							input.addEventListener('input', function() {
+								setCustomError(this, 'ok', '');
+								updateButtonState(container);
+							});
+
+							input.addEventListener('blur', function() {
+								if (this.value.trim() === '') {
+									setCustomError(this, 'error', ''); // Это поле обязательно для заполнения
+								} else {
+									setCustomError(this, 'ok', '');
+								}
+								updateButtonState(container);
+							});
+						});
+
+						button.addEventListener('click', function(event) {
+							event.preventDefault(); // Предотвращаем действие по умолчанию
+							if (!validateInputs(container)) {
+								button.disabled = true; // Снова делаем кнопку неактивной
+								// Показываем ошибки для всех незаполненных полей
+								inputs.forEach(input => {
+									if (input.value.trim() === '') {
+										setCustomError(input, 'error', ''); // Это поле обязательно для заполнения
+									}
+								});
+							} else {
+								const modalContent = this.closest('.container-step');
+								modalContent.classList.add('active');
+							}
+						});
+
+					});
+
+					document.querySelectorAll('.backend').forEach(container => {
+						const inputs = container.querySelectorAll('input[required]');
+						const button = container.querySelector('button');
+
+						// Устанавливаем начальное состояние кнопки
+						button.disabled = true;
+
+						inputs.forEach(input => {
+							if (input.type === 'checkbox') {
+								input.addEventListener('change', function() {
+									updateButtonState(container);
+								});
+							} else if (input.type === 'email') {
+								const emailRegex = /^\w+([\.-]?\w+)*@(((([a-z0-9]{2,})|([a-z0-9][-][a-z0-9]+))[\.][a-z0-9])|([a-z0-9]+[-]?))+[a-z0-9]+\.([a-z]{2}|(com|net|org|edu|int|mil|gov|arpa|biz|aero|name|coop|info|pro|ru|tech))$/i;
+								let isValid = '';
+								input.addEventListener('input', function() {
+									setCustomError(this, 'ok', '');
+									updateButtonState(container);
+								});
+
+								input.addEventListener('blur', function() {
+									isValid = emailRegex.test(this.value);
+									if (this.value.trim() === '') {
+										setCustomError(this, 'error', ''); // Это поле обязательно для заполнения
+									} else if (!isValid) {
+										setCustomError(this, 'error', ''); // Некорректная почта
+									} else {
+										setCustomError(this, 'ok', '');
+									}
+									updateButtonState(container);
+								});
+							} else {
+								input.addEventListener('input', function() {
+									setCustomError(this, 'ok', '');
+									updateButtonState(container);
+								});
+
+								input.addEventListener('blur', function() {
+									if (this.value.trim() === '') {
+										setCustomError(this, 'error', ''); //Это поле обязательно для заполнения
+									} else {
+										setCustomError(this, 'ok', '');
+									}
+									updateButtonState(container);
+								});
+							}
+						});
+
+					});
+
+					const birthdateInputs = document.querySelectorAll('input[name="birthdate"]');
+					birthdateInputs.forEach(input => {
+
+						input.setAttribute('type', 'text');
+						input.setAttribute('placeholder', 'дд.мм.гггг');
+
+						input.addEventListener('input', function(e) {
+							let value = e.target.value;
+							value = value.replace(/\D/g, '');
+							let formatted = '';
+
+							if (value.length > 0) {
+								if (parseInt(value.substring(0, 2)) > 31) {
+									value = '31' + value.substring(2);
+								}
+								formatted += value.substring(0, 2);
+
+								if (value.length > 2) {
+									if (parseInt(value.substring(2, 4)) > 12) {
+										value = value.substring(0, 2) + '12' + value.substring(4);
+									}
+									formatted += '.' + value.substring(2, 4);
+								}
+
+								if (value.length > 4) {
+									let currentYear = new Date().getFullYear();
+									let inputYear = parseInt(value.substring(4, 8));
+									if (inputYear > currentYear) {
+										value = value.substring(0, 4) + currentYear.toString();
+									}
+									formatted += '.' + value.substring(4, 8);
+								}
+							}
+
+							e.target.value = formatted;
+
+							if (formatted.length === 10) {
+								let [day, month, year] = formatted.split('.');
+								day = parseInt(day, 10);
+								month = parseInt(month, 10) - 1;
+								year = parseInt(year, 10);
+
+								let date = new Date(year, month, day);
+								let isValid = date.getFullYear() === year && date.getMonth() === month && date.getDate() === day;
+
+								if (!isValid) {
+									setCustomError(e.target, 'error', 'Пожалуйста, введите корректную дату');
+								} else {
+									setCustomError(e.target, 'ok', '');
+								}
+							} else {
+								setCustomError(e.target, 'ok', '');
+							}
+						});
+
+						input.addEventListener('keydown', function(e) {
+							if (e.key === 'Backspace' && (e.target.value.endsWith('.') || e.target.value.length === 1)) {
+								e.preventDefault();
+								e.target.value = e.target.value.slice(0, -1);
+							}
+						});
+
+						input.addEventListener('blur', function(e) {
+							if (e.target.value.trim() === '') {
+								setCustomError(e.target, 'error', ''); // Это поле обязательно для заполнения
+							} else if (e.target.value.length < 10) {
+								setCustomError(e.target, 'error', ''); // Пожалуйста, введите полную дату в формате ДД.ММ.ГГГГ
+							} else {
+								setCustomError(e.target, 'ok', '');
+							}
+						});
+
+					});
+
+					function setCustomError(input, status, errorMessage) {
+						if (status === 'error') {
+							input.classList.add('error');
+							let errorElement = input.nextElementSibling;
+							if (!errorElement || !errorElement.classList.contains('error-message')) {
+								errorElement = document.createElement('span');
+								errorElement.classList.add('error-message');
+								input.parentNode.insertBefore(errorElement, input.nextSibling);
+							}
+							errorElement.textContent = errorMessage;
+						} else {
+							input.classList.remove('error');
+							let errorElement = input.nextElementSibling;
+							if (errorElement && errorElement.classList.contains('error-message')) {
+								errorElement.remove();
+							}
+						}
+					}
+
+					function validatePhoneNumber(phoneNumber) {
+						// Проверяем, что номер телефона соответствует формату "+7 (XXX) XXX-XX-XX"
+						const phoneRegex = /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/;
+						return phoneRegex.test(phoneNumber);
+					}
+
+					const allPhoneInputs = document.querySelectorAll('input[type="tel"]');
+					allPhoneInputs.forEach(input => {
+
+						input?.addEventListener('focus', function(e) {
+							if (!e.target.value) {
+								e.target.value = '+7 (';
+								e.target.setSelectionRange(4, 4); // Устанавливаем курсор после скобки
+							}
+						});
+
+						input?.addEventListener('blur', function(e) {
+							if (e.target.value === '+7 (' || e.target.value === '+7') {
+								e.target.value = '';
+							}
+							// Проверяем валидность номера при потере фокуса
+							if (e.target.value && !validatePhoneNumber(e.target.value)) {
+								setCustomError(e.target, 'error', ''); // Неверный формат номера телефона
+							} else {
+								setCustomError(e.target, 'ok', '');
+							}
+						});
+
+						input?.addEventListener('input', function(e) {
+							let value = e.target.value;
+							let cleaned = value.replace(/[^\d+]/g, '');
+							let isValid = '';
+							if (!cleaned.startsWith('+7')) {
+								cleaned = '+7' + cleaned.substring(cleaned.startsWith('+') ? 1 : 0);
+							}
+							let formatted = '';
+							if (cleaned.length > 0) {
+								formatted = cleaned.substring(0, 2); // +7
+								if (cleaned.length > 2) {
+									formatted += ' (' + cleaned.substring(2, 5);
+								}
+								if (cleaned.length > 5) {
+									formatted += ') ' + cleaned.substring(5, 8);
+								}
+								if (cleaned.length > 8) {
+									formatted += '-' + cleaned.substring(8, 10);
+								}
+								if (cleaned.length > 10) {
+									formatted += '-' + cleaned.substring(10, 12);
+								}
+							}
+
+							e.target.value = formatted;
+
+							if (formatted.length === 18) {
+								isValid = validatePhoneNumber(formatted);
+								if (!isValid) {
+									setCustomError(e.target, 'error', ''); // Неверный формат номера телефона
+								} else {
+									setCustomError(e.target, 'ok', '');
+								}
+							} else {
+								setCustomError(e.target, 'ok', '');
+							}
+
+						});
+
+						input?.addEventListener('keydown', function(e) {
+							let value = e.target.value;
+							if (e.key === 'Backspace' && value === '+7 (') {
+								e.preventDefault();
+							}
+						});
+
+						input?.addEventListener('click', function(event) {
+							const cursorPosition = event.target.selectionStart;
+							const value = event.target.value;
+							if (value.length > 0) {
+								let validPositions = [4]; // После открывающейся скобки
+								if (value.length > 4) validPositions.push(5, 6, 7); // Внутри скобок
+								if (value.length > 8) validPositions.push(9, 10, 11); // После скобок
+								if (value.length > 12) validPositions.push(13, 14); // Первый блок после дефиса
+								if (value.length > 15) validPositions.push(16, 17); // Второй блок после дефиса
+								const closestPosition = validPositions.reduce((prev, curr) => {
+									return (Math.abs(curr - cursorPosition) < Math.abs(prev - cursorPosition) ? curr : prev);
+								});
+								event.target.setSelectionRange(closestPosition, closestPosition);
+							}
+						});
+
+						input?.addEventListener('keyup', function(event) {
+							const cursorPosition = event.target.selectionStart;
+							if (cursorPosition < 4) {
+								event.target.setSelectionRange(4, 4);
+							}
+						});
+
+					});
+
+					document.querySelectorAll('.back-step').forEach(button => {
+						button.addEventListener('click', function() {
+							const modalContent = this.closest('.container-step');
+							modalContent.classList.remove('active');
+						});
+					});
+
+					function createResponse(message) {
+						const div = document.createElement('div');
+						div.className = 'modal-response';
+						div.innerHTML = `
+							<div class="wrapper-respons">
+								<span class="close-response"></span>
+								<p class="text-response">${message}</p>
+							</div>
+						`;
+						return div;
+					}
+
+					function showResponse(message) {
+
+						const responseElement = createResponse(message);
+
+						responseElement.style.opacity = '0';
+						responseElement.style.transition = 'opacity 0.3s ease';
+						responseElement.style.zIndex = '999999';
+						document.body.appendChild(responseElement);
+
+						// Добавляем обработчик для закрытия модального окна
+						const closeButton = responseElement.querySelector('.close-response');
+						closeButton.addEventListener('click', () => {
+							responseElement.style.opacity = '0';
+							responseElement.style.transition = 'opacity 0.3s ease';
+							responseElement.style.zIndex = '-999999';
+							setTimeout(() => {
+								document.body.removeChild(responseElement);
+							}, 300);
+						});
+
+						// Показываем модальное окно
+						setTimeout(() => {
+							responseElement.style.opacity = '1';
+						}, 10);
+
+						console.log(responseElement);
+
+						// Автоматически скрываем через 5 секунд
+						setTimeout(() => {
+							if (responseElement) {
+								responseElement.style.opacity = '0';
+								responseElement.style.transition = 'opacity 0.3s ease';
+								responseElement.style.zIndex = '-999';
+								if (responseElement) {
+									setTimeout(() => {
+										document.body.removeChild(responseElement);
+									}, 300);
+								}
+							}
+						}, 5000);
+
+					}
+
+					// Находим все формы на странице
+					const forms = document.querySelectorAll('form');
+
+					forms.forEach(form => {
+
+						if (form.id === 'currect-email-auth-form') {
+							return;
+						}
+
+						const submitButton = form.querySelector('button[type="submit"]');
+						if (!submitButton) return; // Если кнопки отправки нет, пропускаем форму
+
+						const originalButtonText = submitButton.innerHTML;
+
+						form.addEventListener('submit', function(e) {
+							e.preventDefault();
+
+							// Изменяем текст кнопки и делаем её неактивной
+							submitButton.textContent = 'Отправка...';
+							submitButton.disabled = true;
+
+							const formData = new FormData(form);
+							let data = {};
+
+							// Преобразуем FormData в обычный объект
+							for (let [key, value] of formData.entries()) {
+								data[key] = value;
+							}
+
+							const blog_id = window.BLOG_ID;
+
+							let chank_rest_api = ''
+
+							if (blog_id === 3) {
+								chank_rest_api = 'kids.';
+							} else if (blog_id === 2) {
+								chank_rest_api = 'msk.'
+							} else {
+								chank_rest_api = '';
+							}
+
+							const UPDATE_REST_API = `https://${chank_rest_api}art-lichnost.ru/wp-json/`;
+
+							const slugUrl = 'wp/v2/form-submissions';
+
+							fetch(`${UPDATE_REST_API}${slugUrl}`, {
+									method: 'POST',
+									headers: {
+										'Content-Type': 'application/json',
+									},
+									body: JSON.stringify(data)
+								})
+								.then(response => {
+									if (!response.ok) {
+										throw new Error('Network response was not ok');
+									}
+									return response.json();
+								})
+								.then(result => {
+									form.reset(); // Сбрасываем форму после успешной отправки
+
+									console.log(result);
+
+									const message = result.response.data.message;
+
+									// Если форма находится внутри модального окна
+									const hiddenModel = form.closest('.hidden-model');
+
+									if (hiddenModel) {
+										const modalWrapper = hiddenModel.querySelector('.modal-wrapper');
+										modalWrapper.style.opacity = '0';
+										setTimeout(() => {
+											modalWrapper.style.transition = 'opacity 0.3s ease';
+											modalWrapper.style.zIndex = '-9999';
+											document.querySelector('body').classList.toggle('overflow-modal');
+										}, 300);
+									}
+
+									const modalContent = form?.querySelector('.container-step');
+									modalContent && modalContent.classList.remove('active');
+
+									// Показать сообщение пользователю
+									showResponse(message);
+								})
+								.catch(error => {
+									console.error('Error:', error);
+								})
+								.finally(() => {
+									// Возвращаем исходный текст кнопки и делаем её активной
+									submitButton.innerHTML = originalButtonText;
+									submitButton.disabled = false;
+								});
+
+						});
+					});
+
+				});
+			</script>
+
+		<?php
+		}
+	}
+
+	if ($decrypted_id === 0) {
+
+		?>
+		<?php if (!is_user_logged_in() && $sales !== 'access2027') {
+			get_template_part('templates/auth');
+		} else {
+
+			$parent_info = lk_bx_current_parent();
+			$active_club = (string) ($parent_info['UF_CRM_1768305187791'] ?? '') === '822';
+			// $link_to_club = $active_club ? home_url('club-members/') : home_url('club-join/');
+			$link_to_club = '!#';
+			$user_club = !$active_club ? 'club-members' : 'club-join'
+		?>
+			<script>
+				// Передаем ID из PHP в JS, чтобы при загрузке сразу отфильтровать нужную карточку
+				window.CLUB = {
+					user_club: '<?php echo $user_club; ?>'
+				};
+			</script>
+			<div class="header">
+				<a href="https://art-lichnost.ru/" class="logo-box">
+					<img class="logo-header" src="<?php echo get_template_directory_uri() . '/assets/img/logo.png'; ?>" alt="">
+				</a>
+				<div class="website-menu">
+					<ul class="laptop-menu container-menu">
+
+						<li class="first-element">
+							<?php if (!is_front_page()) { ?>
+								<a href="<?php echo home_url('/'); ?>" class="menu-link menu-link-home">
+									<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+										<path d="M2.375 7.12467L9.5 1.58301L16.625 7.12467V15.833C16.625 16.2529 16.4582 16.6557 16.1613 16.9526C15.8643 17.2495 15.4616 17.4163 15.0417 17.4163H3.95833C3.53841 17.4163 3.13568 17.2495 2.83875 16.9526C2.54181 16.6557 2.375 16.2529 2.375 15.833V7.12467Z" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+										<path d="M7.125 17.4167V9.5H11.875V17.4167" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+									</svg>
+								</a>
+							<?php } else { ?>
+								<button type="button" class="menu-link menu-link-home">
+									<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+										<path d="M2.375 7.12467L9.5 1.58301L16.625 7.12467V15.833C16.625 16.2529 16.4582 16.6557 16.1613 16.9526C15.8643 17.2495 15.4616 17.4163 15.0417 17.4163H3.95833C3.53841 17.4163 3.13568 17.2495 2.83875 16.9526C2.54181 16.6557 2.375 16.2529 2.375 15.833V7.12467Z" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+										<path d="M7.125 17.4167V9.5H11.875V17.4167" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+									</svg>
+								</button>
+							<?php } ?>
+
+						</li>
+						<li class="ofice">
+							<a href="#" class="menu-link toggle-menu menu-link-support">
+								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22">
+									<path d="M 5.5 11 V 10 A 6.5 6.5 0 0 1 18.5 10 V 11" fill="none" stroke="#4A4A4A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+									<rect x="3.5" y="11" width="3.5" height="6" rx="1.5" fill="none" stroke="#4A4A4A" stroke-width="1" />
+									<rect x="17" y="11" width="3.5" height="6" rx="1.5" fill="none" stroke="#4A4A4A" stroke-width="1" />
+									<path d="M 18.75 17.5 V 18 A 3 3 0 0 1 15.75 21 H 11.5" fill="none" stroke="#4A4A4A" stroke-width="1" stroke-linecap="round" />
+									<rect x="10" y="19" width="4.5" height="3.2" rx="1.6" fill="#4A4A4A" />
+								</svg>
+								<span>Связь с офисом</span>
+								<svg width="8" height="5" viewBox="0 0 8 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<path d="M0.541672 0.541992L3.79167 3.79199L7.04167 0.541992" stroke-width="1.08333" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+								</svg>
+							</a>
+						</li>
+						<li class="ofice-menu">
+							<div class="menu-block header-block-ofice">
+								<span class="header-title">Связь с офисом</span>
+								<p class="header-description">Пн-Пт с 11:00 до 20:00</p>
+								<ul class="header-soc">
+									<li>
+										<a href="https://t.me/artlichnostoffice" target="_blank">
+											<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+												<g clip-path="url(#clip0_2937_2783)">
+													<path d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30Z" fill="#F5F5F7" />
+													<path d="M8.89392 14.7354C12.3835 13.1831 14.7105 12.1597 15.8748 11.6652C19.1992 10.2534 19.8899 10.0082 20.3402 10.0001C20.4392 9.9983 20.6606 10.0234 20.804 10.1422C20.9251 10.2425 20.9585 10.3781 20.9744 10.4732C20.9903 10.5683 21.0102 10.785 20.9944 10.9543C20.8143 12.887 20.0348 17.5769 19.6382 19.7415C19.4704 20.6574 19.14 20.9645 18.8201 20.9945C18.125 21.0599 17.5971 20.5255 16.9238 20.0749C15.8703 19.3697 15.2751 18.9308 14.2524 18.2427C13.0705 17.4475 13.8367 17.0104 14.5102 16.2961C14.6865 16.1092 17.7494 13.2647 17.8086 13.0067C17.8161 12.9744 17.8229 12.8541 17.7529 12.7906C17.683 12.7271 17.5796 12.7488 17.5051 12.7661C17.3994 12.7906 15.7164 13.9264 12.4559 16.1736C11.9781 16.5085 11.5454 16.6717 11.1577 16.6632C10.7303 16.6538 9.90817 16.4164 9.29697 16.2136C8.54732 15.9648 7.95151 15.8332 8.00339 15.4107C8.03041 15.1906 8.32726 14.9655 8.89392 14.7354Z" fill-rule="evenodd" clip-rule="evenodd" fill="#30A933" />
+												</g>
+												<defs>
+													<clipPath id="clip0_2937_2783">
+														<rect width="30" height="30" fill="white" />
+													</clipPath>
+												</defs>
+											</svg>
+											<span>Telegram</span>
+										</a>
+									</li>
+									<li>
+										<a href="https://max.ru/u/f9LHodD0cOKOdPFr_eXTS0xVjTJ6fN4a-nOu8KMN1Lv-2lbPB9h6MqmF0H8" target="_blank">
+											<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+												<g clip-path="url(#clip0_2937_2786)">
+													<path d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30Z" fill="#F5F5F7" />
+													<path d="M14.7918 9.00847C11.2172 9.19589 8.8576 12.009 9.00668 15.5563C9.0718 17.109 9.69383 18.445 9.8412 19.9186C9.8789 20.3004 9.76923 20.7715 10.2079 20.9383C10.7477 21.1429 11.5754 20.799 12.0278 20.4844C12.182 20.3795 12.3294 20.2574 12.4425 20.1061C12.9103 20.4173 13.3541 20.7182 13.911 20.8523C16.3632 21.4421 19.0501 20.0923 20.2445 17.924C22.4893 13.8506 19.4545 8.7643 14.7918 9.00847ZM13.4038 17.5096C13.2102 17.661 13.0234 17.8673 12.8092 17.9859C12.499 18.1527 12.403 17.9791 12.2865 17.7039C11.9198 16.8287 11.8753 15.3379 12.0895 14.4214C12.3773 13.1748 13.3387 12.0778 14.6599 11.9608C15.9965 11.8422 17.2371 12.5231 17.7975 13.7525C19.0381 16.4883 15.8628 19.1896 13.4038 17.5114V17.5096Z" fill="#30A933" />
+												</g>
+												<defs>
+													<clipPath id="clip0_2937_2786">
+														<rect width="30" height="30" fill="white" />
+													</clipPath>
+												</defs>
+											</svg>
+											<span>Max</span>
+										</a>
+									</li>
+								</ul>
+								<a href="mailto:info@art-lichnost.ru" class="header-mail">info@art-lichnost.ru</a>
+								<a href="tel:+78127010919" class="header-phone">+7 (812) 701-09-19</a>
+							</div>
+						</li>
+						<!-- alert-open -->
+						<li class="club"><a href="<?php echo esc_url($link_to_club); ?>" class="menu-link ">Клуб артличных родителей</a></li>
+						<!-- <li><a href="#" class="menu-link menu-link-news">Лента <span class="count-news">(3)</span></a></li> -->
+					</ul>
+					<a href="<?php echo home_url('/catalog/'); ?>" class="select-program">Выбрать программу</a>
+					<?php if (is_user_logged_in()) { ?>
+						<div class="container-menu profile-btn">
+							<button type="button" class="toggle-menu">
+								<svg width="37" height="37" viewBox="0 0 37 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<rect width="37" height="37" rx="18.5" fill="white" />
+									<path d="M22.3205 14.4085C22.3205 16.5186 20.6099 18.2292 18.4999 18.2292C16.3898 18.2292 14.6792 16.5186 14.6792 14.4085C14.6792 12.2985 16.3898 10.5879 18.4999 10.5879C20.6099 10.5879 22.3205 12.2985 22.3205 14.4085Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+									<path d="M10.8589 27.1441C10.8589 23.3235 14.2975 20.9355 18.5002 20.9355C22.7029 20.9355 26.1415 23.3235 26.1415 27.1441" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+								</svg>
+								<span>Личный кабинет</span>
+							</button>
+							<ul class="menu-block">
+								<li><button type="button" class="open-reset-password">Сменить пароль</button></li>
+								<li>
+									<a href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>" class="logout-link">
+										Выйти
+										<svg width="13" height="13" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+											<path d="M4.875 11.375H2.70833C2.42102 11.375 2.14547 11.2609 1.9423 11.0577C1.73914 10.8545 1.625 10.579 1.625 10.2917V2.70833C1.625 2.42102 1.73914 2.14547 1.9423 1.9423C2.14547 1.73914 2.42102 1.625 2.70833 1.625H4.875" stroke-width="0.928571" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+											<path d="M8.66675 9.20866L11.3751 6.50033L8.66675 3.79199" stroke-width="0.928571" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+											<path d="M11.375 6.5H4.875" stroke-width="0.928571" stroke-linecap="round" stroke-linejoin="round" stroke="#535353" />
+										</svg>
+									</a>
+								</li>
+							</ul>
+						</div>
+					<?php } ?>
+					<div class="container-menu menu-btn">
+						<button type="button" class="toggle-menu">
+							<svg width="37" height="37" viewBox="0 0 37 37" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<rect width="37" height="37" rx="8" fill="#30A933" />
+								<path d="M10 14H27" stroke-width="1.5" stroke-linecap="round" stroke="white" />
+								<path d="M13 19L27 19" stroke-width="1.5" stroke-linecap="round" stroke="white" />
+								<path d="M10 24L27 24" stroke-width="1.5" stroke-linecap="round" stroke="white" />
+							</svg>
+						</button>
+						<ul class="menu-block">
+							<a href="<?php echo home_url('/catalog/'); ?>" class="menu-link menu-link-program">Выбрать программу</a>
+							<!-- <li><a href="#" class="menu-link menu-link-news">Лента <span class="count-news">(3)</span></a></li> -->
+							<li><a href="<?php echo esc_url($link_to_club); ?>" class="menu-link">Клуб артличных <br>родителей</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+	<?php
+		}
+	}
+	?>
